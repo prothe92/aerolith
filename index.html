@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <title>Aerolith — a climb through the broken sky</title>
+    <meta
+      name="description"
+      content="Aerolith is a small 3D platformer about climbing a shattered archipelago and waking the beacon at its summit."
+    />
+    <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+    <link
+      href="https://api.fontshare.com/v2/css?f[]=zodiak@400,500,700&f[]=satoshi@400,500,700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./css/style.css" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23102a2a'/%3E%3Cpath d='M16 5l7 11-7 11-7-11z' fill='%23f2c46b'/%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <div id="stage">
+      <canvas id="game" aria-label="Aerolith game view"></canvas>
+
+      <!-- ================= HUD ================= -->
+      <div id="hud" class="hud" aria-hidden="true">
+        <div class="hud__row">
+          <div class="hud__block hud__block--brand">
+            <span class="hud__mark">AEROLITH</span>
+            <span class="hud__hearts" id="hearts">
+              <span class="heart"></span><span class="heart"></span><span class="heart"></span>
+            </span>
+          </div>
+          <div class="hud__block hud__block--stats">
+            <div class="stat" title="Shards collected">
+              <svg viewBox="0 0 16 16" class="stat__icon" aria-hidden="true"><path d="M8 1l5 6.2L8 15 3 7.2z" /></svg>
+              <span class="stat__value" id="shard-count">0</span><span class="stat__sub" id="shard-goal">/ 8</span>
+            </div>
+            <div class="stat stat--time"><span class="stat__value" id="timer">00:00</span></div>
+            <button class="icon-btn" id="mute-btn" type="button" aria-label="Toggle sound" title="Sound (M)">
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="ic-sound">
+                <path d="M4 9v6h4l5 4V5L8 9H4z" /><path d="M16.5 8.5a5 5 0 010 7" fill="none" stroke-width="1.8" />
+              </svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="ic-mute">
+                <path d="M4 9v6h4l5 4V5L8 9H4z" /><path d="M16 9l5 6M21 9l-5 6" fill="none" stroke-width="1.8" />
+              </svg>
+            </button>
+            <button class="icon-btn" id="pause-btn" type="button" aria-label="Pause" title="Pause (Esc)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="hint" id="hint">
+          <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move <span class="dot"></span>
+          <kbd>Space</kbd> jump · again mid-air <span class="dot"></span> drag to look
+        </div>
+        <div class="toast" id="toast" role="status"></div>
+      </div>
+
+      <!-- ================= TITLE ================= -->
+      <section class="screen screen--title is-active" id="title-screen">
+        <div class="title__scrim"></div>
+        <div class="title__inner">
+          <p class="eyebrow">A climb through the broken sky</p>
+          <h1 class="title__word">Aerolith</h1>
+          <p class="title__lede">
+            The archipelago broke apart a long time ago. Something gold is still burning at the top of it.
+            Climb the stones, gather the shards, wake the beacon.
+          </p>
+          <div class="title__actions">
+            <button class="btn btn--primary" id="start-btn" type="button">
+              <span>Begin the climb</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M12 5l7 7-7 7" fill="none" stroke-width="2" /></svg>
+            </button>
+            <p class="title__meta"><b>8</b> shards wake the beacon · <b>12</b> are hidden above</p>
+          </div>
+          <div class="title__controls">
+            <div class="ctrl"><span class="ctrl__keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span class="ctrl__label">Move</span></div>
+            <div class="ctrl"><span class="ctrl__keys"><kbd>Space</kbd></span><span class="ctrl__label">Jump · double jump</span></div>
+            <div class="ctrl"><span class="ctrl__keys"><kbd>Drag</kbd></span><span class="ctrl__label">Orbit camera</span></div>
+            <div class="ctrl"><span class="ctrl__keys"><kbd>Esc</kbd><kbd>M</kbd></span><span class="ctrl__label">Pause · mute</span></div>
+          </div>
+        </div>
+        <footer class="title__foot">
+          <span>Built with Three.js · runs in your browser</span>
+          <span id="load-status">Waking the sky…</span>
+        </footer>
+      </section>
+
+      <!-- ================= PAUSE ================= -->
+      <section class="screen screen--modal" id="pause-screen" aria-hidden="true">
+        <div class="panel">
+          <p class="eyebrow">Paused</p>
+          <h2 class="panel__title">Take a breath</h2>
+          <div class="panel__stats">
+            <div><span id="pause-shards">0</span><small>shards</small></div>
+            <div><span id="pause-time">00:00</span><small>elapsed</small></div>
+            <div><span id="pause-falls">0</span><small>falls</small></div>
+          </div>
+          <button class="btn btn--primary" id="resume-btn" type="button"><span>Keep climbing</span></button>
+          <button class="btn btn--ghost" id="restart-btn" type="button">Restart from the shore</button>
+          <p class="panel__hint"><kbd>Esc</kbd> to return</p>
+        </div>
+      </section>
+
+      <!-- ================= VICTORY ================= -->
+      <section class="screen screen--modal screen--win" id="win-screen" aria-hidden="true">
+        <div class="panel panel--wide">
+          <p class="eyebrow">The beacon is awake</p>
+          <h2 class="panel__title">You reached the light</h2>
+          <p class="win__line" id="win-line">The archipelago answers.</p>
+          <div class="panel__stats panel__stats--four">
+            <div><span id="win-time">00:00</span><small>time</small></div>
+            <div><span id="win-shards">8</span><small>shards</small></div>
+            <div><span id="win-total">12</span><small>found</small></div>
+            <div><span id="win-falls">0</span><small>falls</small></div>
+          </div>
+          <button class="btn btn--primary" id="again-btn" type="button"><span>Climb again</span></button>
+        </div>
+      </section>
+
+      <!-- ================= TOUCH ================= -->
+      <div id="touch" class="touch" aria-hidden="true">
+        <div class="stick" id="stick"><div class="stick__knob" id="stick-knob"></div></div>
+        <button class="jump-btn" id="jump-btn" type="button">Jump</button>
+      </div>
+
+      <div id="debug" class="debug" aria-hidden="true"></div>
+    </div>
+
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"
+        }
+      }
+    </script>
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>
