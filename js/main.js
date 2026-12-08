@@ -63,8 +63,8 @@ const cam = {
   targetDist: 9.2,
   dragging: false,
   lastDrag: -10,
-  pos: new THREE.Vector3(8, 30, 62),
-  look: new THREE.Vector3(8, 16, -18),
+  pos: new THREE.Vector3(61, 30, -30),
+  look: new THREE.Vector3(0, 46, -46),
   shake: 0,
   titleAngle: 0.9,
 };
@@ -72,13 +72,13 @@ const cam = {
 camera.position.copy(cam.pos);
 
 function titleCamera(dt) {
-  cam.titleAngle += dt * 0.055;
-  const r = 54;
-  const tx = 8 + Math.cos(cam.titleAngle) * r;
-  const tz = -20 + Math.sin(cam.titleAngle) * r;
-  const ty = 24 + Math.sin(cam.titleAngle * 0.7) * 6;
+  cam.titleAngle += dt * 0.038;
+  const r = 78;
+  const tx = 0 + Math.cos(cam.titleAngle) * r;
+  const tz = -46 + Math.sin(cam.titleAngle) * r;
+  const ty = 52 + Math.sin(cam.titleAngle * 0.7) * 9;
   cam.pos.set(tx, ty, tz);
-  cam.look.set(8, 15, -20);
+  cam.look.set(0, 46, -46);
   camera.position.lerp(cam.pos, 1 - Math.exp(-dt * 2.4));
   camera.lookAt(cam.look);
 }
@@ -490,6 +490,11 @@ function readInput() {
     x += touchInput.x;
     z += touchInput.z;
   }
+  if (window.__auto) {
+    x = window.__auto.x;
+    z = window.__auto.z;
+    if (window.__auto.jump) jumpEdge = true;
+  }
   const mag = Math.hypot(x, z);
   if (mag > 1) {
     x /= mag;
@@ -499,8 +504,8 @@ function readInput() {
   input.z = z;
   input.mag = Math.min(1, mag);
   input.jump = jumpEdge;
-  input.jumpHeld = keys.has('Space') || touchJump;
-  input.sprint = keys.has('ShiftLeft') || keys.has('ShiftRight');
+  input.jumpHeld = keys.has('Space') || touchJump || !!(window.__auto && window.__auto.hold);
+  input.sprint = keys.has('ShiftLeft') || keys.has('ShiftRight') || !!(window.__auto && window.__auto.sprint);
   jumpEdge = false;
 }
 
@@ -670,8 +675,6 @@ function frame(now) {
   elapsed += dt;
 
   if (testMode) {
-    renderer.info.reset();
-    renderer.render(scene, camera);
     debug.update();
     return;
   }
@@ -729,6 +732,13 @@ window.advanceTime = (ms) => {
   }
   if (state.mode === 'playing') gameplayCamera(1, true);
   renderer.render(scene, camera);
+};
+
+window.stepSim = (frames = 1) => {
+  for (let i = 0; i < frames; i++) {
+    if (state.mode === 'playing') update(1 / 60);
+    else world.update(1 / 60, (simTime += 1 / 60));
+  }
 };
 
 window.render_game_to_text = () => {

@@ -51,7 +51,7 @@ const G = {
   rock: new THREE.IcosahedronGeometry(1, 0),
   rockLow: new THREE.DodecahedronGeometry(1, 0),
   cone: new THREE.ConeGeometry(1, 1, 7, 1),
-  tuft: new THREE.ConeGeometry(0.07, 0.5, 4, 1),
+  tuft: new THREE.ConeGeometry(0.075, 0.62, 4, 1).translate(0, 0.31, 0),
   trunk: new THREE.CylinderGeometry(0.14, 0.24, 1, 6),
   canopy: new THREE.IcosahedronGeometry(1, 0),
   shard: new THREE.OctahedronGeometry(0.34, 0),
@@ -94,76 +94,156 @@ const glowMaterial = (color = 0xffe0a0, opacity = 0.85) =>
    ------------------------------------------------------------------ */
 
 const LEVEL = {
-  spawn: new THREE.Vector3(0, 1.2, 4),
+  spawn: new THREE.Vector3(0, 1.2, 6),
   platforms: [
     // --- Threshold island
-    { x: 0, top: 0, z: 0, w: 16, d: 16, h: 2.4, kind: 'island', seed: 1 },
-
-    // --- Broken steps
-    { x: 0, top: 0.7, z: -13.5, w: 5.2, d: 5.2, h: 1.4, kind: 'stone', seed: 2 },
-    { x: 2.6, top: 1.5, z: -19.6, w: 4.6, d: 4.6, h: 1.4, kind: 'stone', seed: 3 },
-    { x: -1.6, top: 2.3, z: -24.6, w: 4.6, d: 4.6, h: 1.4, kind: 'stone', seed: 4 },
-
-    // --- Court island (checkpoint 1)
-    { x: 0, top: 3.2, z: -34, w: 15, d: 12, h: 2.6, kind: 'island', seed: 5 },
-
-    // --- Crossing east
-    { x: 22, top: 4.7, z: -34, w: 4.6, d: 4.6, h: 1.3, kind: 'stone', seed: 6 },
-    { x: 27.2, top: 5.3, z: -30.4, w: 4.2, d: 4.2, h: 1.3, kind: 'stone', seed: 7 },
-
-    // --- Garden island (checkpoint 2)
-    { x: 33.5, top: 6.1, z: -23, w: 12, d: 12, h: 2.6, kind: 'island', seed: 8 },
-
-    // --- Bounce ascent
-    { x: 33.5, top: 12.6, z: -13, w: 5.2, d: 5.2, h: 1.5, kind: 'stone', seed: 9 },
-
-    // --- Higher shards
-    { x: 28.2, top: 15.1, z: -12, w: 4.2, d: 4.2, h: 1.3, kind: 'stone', seed: 10 },
-    { x: 23.4, top: 17.6, z: -15.4, w: 4.2, d: 4.2, h: 1.3, kind: 'stone', seed: 11 },
-    { x: 19.2, top: 20.1, z: -20, w: 4.2, d: 4.2, h: 1.3, kind: 'stone', seed: 12 },
-
-    // --- High island (checkpoint 3)
-    { x: 14, top: 22.6, z: -27, w: 10.5, d: 10.5, h: 2.4, kind: 'island', seed: 13 },
-
-    // --- Spire steps
-    { x: 11.6, top: 26.1, z: -32.4, w: 4.2, d: 4.2, h: 1.3, kind: 'stone', seed: 14 },
-    { x: 7.6, top: 28.9, z: -37.2, w: 4.2, d: 4.2, h: 1.3, kind: 'stone', seed: 15 },
-    { x: 2.5, top: 31.7, z: -38.5, w: 4.2, d: 4.2, h: 1.3, kind: 'stone', seed: 16 },
-    { x: 4.5, top: 34.5, z: -34.5, w: 4.2, d: 4.2, h: 1.3, kind: 'stone', seed: 17 },
-
-    // --- Summit
-    { x: 13, top: 37.6, z: -25, w: 10, d: 10, h: 2.6, kind: 'island', seed: 18 },
+  { x: 0, top: 0, z: 0, w: 18, d: 18, h: 2.6, kind: 'island', seed: 1 },
+    { x: 0, top: 0.85, z: -12.4, w: 5.6, d: 5.6, h: 1.5, kind: 'stone', seed: 2 },
+    { x: 2.5, top: 1.7, z: -17.8, w: 4.8, d: 4.8, h: 1.4, kind: 'stone', seed: 3 },
+    { x: -1.4, top: 2.55, z: -23.2, w: 4.6, d: 4.6, h: 1.4, kind: 'stone', seed: 4 },
+    // --- tier 0
+    { x: 0.0, top: 3.4, z: -32.0, w: 10, d: 9, h: 2.5, kind: 'island', seed: 1 },
+    { x: -8.96, top: 5.2, z: -33.91, w: 4.6, d: 4.6, h: 1.3, kind: 'stone', seed: 2 },
+    { x: -14.25, top: 7.25, z: -38.56, w: 3.4, d: 3.4, h: 1.3, kind: 'stone', seed: 3 },
+    { x: -15.79, top: 9.15, z: -43.35, w: 5.4, d: 3.3, h: 1.15, kind: 'stone', seed: 4 },
+    { x: -15.11, top: 11.35, z: -49.41, w: 4.2, d: 4.2, h: 1.3, kind: 'stone', seed: 5 },
+    { x: -10.99, top: 13.3, z: -55.86, w: 4.6, d: 4.6, h: 1.3, kind: 'stone', seed: 6 },
+    // --- tier 6
+    { x: -2.78, top: 14.20, z: -59.37, w: 4.0, d: 4.0, h: 1.3, kind: 'stone', seed: 7 },
+    { x: 3.32, top: 16.3, z: -58.24, w: 3.4, d: 3.4, h: 1.3, kind: 'stone', seed: 8 },
+    { x: 8.66, top: 18.1, z: -54.5, w: 4.2, d: 4.2, h: 1.3, kind: 'stone', seed: 9 },
+    { x: 11.81, top: 20.15, z: -48.65, w: 4.6, d: 4.6, h: 1.3, kind: 'stone', seed: 10 },
+    { x: 12.07, top: 22.05, z: -42.43, w: 5.4, d: 3.3, h: 1.15, kind: 'stone', seed: 11 },
+    { x: 9.62, top: 24.25, z: -36.57, w: 3.6, d: 3.6, h: 1.3, kind: 'stone', seed: 12 },
+    // --- tier 12
+    { x: 4.97, top: 26.2, z: -31.94, w: 3.4, d: 3.4, h: 1.3, kind: 'stone', seed: 13 },
+    { x: -0.47, top: 28.05, z: -30.43, w: 4.6, d: 4.6, h: 1.3, kind: 'stone', seed: 14 },
+    // --- tier 14
+    { x: -8.96, top: 29.65, z: -32.72, w: 9.5, d: 9, h: 2.5, kind: 'island', seed: 15 },
+    { x: -15.19, top: 30.55, z: -41.5, w: 3.6, d: 3.6, h: 1.3, kind: 'stone', seed: 16 },
+    { x: -15.06, top: 32.6, z: -47.8, w: 4.2, d: 4.2, h: 1.3, kind: 'stone', seed: 17 },
+    { x: -12.02, top: 34.5, z: -53.47, w: 5.4, d: 3.3, h: 1.15, kind: 'stone', seed: 18 },
+    // --- tier 18
+    { x: -5.97, top: 36.7, z: -57.65, w: 4.0, d: 4.0, h: 1.3, kind: 'stone', seed: 19 },
+    { x: 0.19, top: 38.65, z: -58.29, w: 3.6, d: 3.6, h: 1.3, kind: 'stone', seed: 20 },
+    { x: 6.1, top: 40.50, z: -56.33, w: 4.2, d: 4.2, h: 1.3, kind: 'stone', seed: 21 },
+    { x: 11.66, top: 42.60, z: -51.06, w: 4.6, d: 4.6, h: 1.3, kind: 'stone', seed: 22 },
+    { x: 13.27, top: 44.40, z: -45.61, w: 3.4, d: 3.4, h: 1.3, kind: 'stone', seed: 23 },
+    { x: 13.07, top: 46.45, z: -40.53, w: 3.6, d: 3.6, h: 1.3, kind: 'stone', seed: 24 },
+    // --- tier 24
+    { x: 8.83, top: 47.35, z: -33.65, w: 5.4, d: 3.3, h: 1.15, kind: 'stone', seed: 25 },
+    { x: 2.38, top: 49.55, z: -30.27, w: 4.6, d: 4.6, h: 1.3, kind: 'stone', seed: 26 },
+    { x: -4.01, top: 51.50, z: -30.54, w: 4.0, d: 4.0, h: 1.3, kind: 'stone', seed: 27 },
+    { x: -9.26, top: 53.35, z: -33.55, w: 3.4, d: 3.4, h: 1.3, kind: 'stone', seed: 28 },
+    { x: -12.71, top: 55.45, z: -38.8, w: 4.2, d: 4.2, h: 1.3, kind: 'stone', seed: 29 },
+    // --- tier 29
+    { x: -13.42, top: 57.05, z: -47.66, w: 9, d: 9, h: 2.5, kind: 'island', seed: 30 },
+    // --- tier 30
+    { x: -8.31, top: 59.10, z: -55.6, w: 4.0, d: 4.0, h: 1.3, kind: 'stone', seed: 31 },
+    { x: -2.16, top: 61.00, z: -58.02, w: 5.4, d: 3.3, h: 1.15, kind: 'stone', seed: 32 },
+    { x: 3.69, top: 63.20, z: -57.53, w: 3.4, d: 3.4, h: 1.3, kind: 'stone', seed: 33 },
+    { x: 10.54, top: 64.10, z: -53.1, w: 4.6, d: 4.6, h: 1.3, kind: 'stone', seed: 34 },
+    { x: 13.7, top: 65.95, z: -47.37, w: 4.0, d: 4.0, h: 1.3, kind: 'stone', seed: 35 },
+    { x: 14.12, top: 68.05, z: -41.64, w: 3.6, d: 3.6, h: 1.3, kind: 'stone', seed: 36 },
+    // --- tier 36
+    { x: 11.98, top: 69.85, z: -35.97, w: 4.2, d: 4.2, h: 1.3, kind: 'stone', seed: 37 },
+    { x: 6.99, top: 71.90, z: -31.37, w: 3.4, d: 3.4, h: 1.3, kind: 'stone', seed: 38 },
+    { x: 1.15, top: 73.8, z: -30.2, w: 5.4, d: 3.3, h: 1.15, kind: 'stone', seed: 39 },
+    { x: -4.99, top: 76.0, z: -31.82, w: 3.6, d: 3.6, h: 1.3, kind: 'stone', seed: 40 },
+    { x: -10.17, top: 77.95, z: -36.36, w: 4.2, d: 4.2, h: 1.3, kind: 'stone', seed: 41 },
+    { x: -12.48, top: 79.8, z: -42.57, w: 4.6, d: 4.6, h: 1.3, kind: 'stone', seed: 42 },
+    // --- tier 42
+    { x: -11.2, top: 80.7, z: -50.48, w: 3.4, d: 3.4, h: 1.3, kind: 'stone', seed: 43 },
+    { x: -7.35, top: 82.5, z: -55.49, w: 3.6, d: 3.6, h: 1.3, kind: 'stone', seed: 44 },
+    // --- tier 44
+    { x: 0.15, top: 84.1, z: -58.5, w: 8.5, d: 8.5, h: 2.5, kind: 'island', seed: 45 },
+    { x: 8.55, top: 86.0, z: -56.37, w: 5.4, d: 3.3, h: 1.15, kind: 'stone', seed: 46 },
+    { x: 13.66, top: 88.2, z: -51.33, w: 4.0, d: 4.0, h: 1.3, kind: 'stone', seed: 47 },
+    { x: 15.42, top: 90.15, z: -46.18, w: 3.4, d: 3.4, h: 1.3, kind: 'stone', seed: 48 },
+    // --- tier 48
+    { x: 14.92, top: 92.0, z: -40.48, w: 4.2, d: 4.2, h: 1.3, kind: 'stone', seed: 49 },
+    { x: 11.25, top: 94.1, z: -34.63, w: 4.6, d: 4.6, h: 1.3, kind: 'stone', seed: 50 },
+    { x: 5.52, top: 95.90, z: -31.63, w: 4.0, d: 4.0, h: 1.3, kind: 'stone', seed: 51 },
+    { x: -2.18, top: 96.8, z: -31.84, w: 3.6, d: 3.6, h: 1.3, kind: 'stone', seed: 52 },
+    { x: -8.73, top: 98.7, z: -35.8, w: 5.4, d: 3.3, h: 1.15, kind: 'stone', seed: 53 },
+    { x: -11.72, top: 100.9, z: -41.75, w: 4.6, d: 4.6, h: 1.3, kind: 'stone', seed: 54 },
+    // --- tier 54
+    { x: -11.78, top: 102.85, z: -48.39, w: 4.0, d: 4.0, h: 1.3, kind: 'stone', seed: 55 },
+    { x: -9.3, top: 104.7, z: -53.84, w: 3.6, d: 3.6, h: 1.3, kind: 'stone', seed: 56 },
+    { x: -4.17, top: 106.8, z: -58.51, w: 4.2, d: 4.2, h: 1.3, kind: 'stone', seed: 57 },
+    { x: 1.08, top: 108.6, z: -59.95, w: 3.4, d: 3.4, h: 1.3, kind: 'stone', seed: 58 },
+    // --- tier 58
+    { x: 0.59, top: 111.2, z: -50.97, w: 12, d: 12, h: 2.8, kind: 'island', seed: 99 },
   ],
   moving: [
-    { x: 12.5, top: 4.2, z: -34, w: 4.6, d: 4.6, h: 0.7, axis: 'x', amp: 4.2, speed: 0.55, phase: 0 },
+    { x: -12.32, top: 30.55, z: -27.75, w: 3.4, d: 3.4, h: 0.6, axis: 'z', amp: 2.6, speed: 0.45, phase: 4.2 },
+    { x: -4.06, top: 60.0, z: -50.69, w: 3.4, d: 3.4, h: 0.6, axis: 'z', amp: 2.6, speed: 0.45, phase: 9.0 },
   ],
-  pads: [{ x: 33.5, top: 6.1, z: -18.3 }],
+  pads: [
+    { x: 7.02, top: 24.25, z: -38.77 },
+    { x: 16.52, top: 68.05, z: -39.44 }
+  ],
   checkpoints: [
-    { x: 0, top: 3.2, z: -30.6 },
-    { x: 31.2, top: 6.1, z: -27 },
-    { x: 11.2, top: 22.6, z: -24.6 },
+    { x: 2.2, top: 3.4, z: -29.8 },
+    { x: -6.76, top: 29.65, z: -30.52 },
+    { x: -11.22, top: 57.05, z: -45.46 },
+    { x: 2.35, top: 84.1, z: -56.3 },
   ],
   shards: [
-    { x: 4.6, top: 1.2, z: 1.6 },
-    { x: 2.6, top: 2.6, z: -19.6 },
-    { x: 5, top: 4.4, z: -35 },
-    { x: 27.2, top: 6.5, z: -30.4 },
-    { x: 37, top: 7.4, z: -20.4 },
-    { x: 29.6, top: 7.4, z: -19.2 },
-    { x: 33.5, top: 13.8, z: -13 },
-    { x: 16, top: 23.8, z: -29.4 },
-    { x: 19.2, top: 21.3, z: -20 },
-    { x: 2.5, top: 33, z: -38.5 },
-    { x: 11.6, top: 27.3, z: -32.4 },
-    { x: 13, top: 38.8, z: -21 },
+    { x: -13.55, top: 8.4, z: -39.06 },
+    { x: -14.41, top: 12.5, z: -49.91 },
+    { x: -2.08, top: 15.35, z: -59.87 },
+    { x: 9.36, top: 19.25, z: -55.0 },
+    { x: 12.77, top: 23.2, z: -42.93 },
+    { x: 0.23, top: 29.2, z: -30.93 },
+    { x: -14.49, top: 31.7, z: -42.0 },
+    { x: -11.32, top: 35.65, z: -53.97 },
+    { x: 0.89, top: 39.8, z: -58.79 },
+    { x: 12.36, top: 43.75, z: -51.56 },
+    { x: 9.53, top: 48.5, z: -34.15 },
+    { x: -8.56, top: 54.5, z: -34.05 },
+    { x: -12.72, top: 58.2, z: -48.16 },
+    { x: -1.46, top: 62.15, z: -58.52 },
+    { x: 11.24, top: 65.25, z: -53.6 },
+    { x: 7.69, top: 73.05, z: -31.87 },
+    { x: -9.47, top: 79.1, z: -36.86 },
+    { x: -6.65, top: 83.65, z: -55.99 },
+    { x: 7.02, top: 31.65, z: -38.77 },
+    { x: 16.52, top: 75.45, z: -39.44 },
   ],
   enemies: [
-    { x: 0, top: 5.3, z: -34, axis: 'x', amp: 4, speed: 0.7 },
-    { x: 33.5, top: 8.3, z: -23, axis: 'z', amp: 3, speed: 0.55 },
-    { x: 14, top: 24.8, z: -27, axis: 'x', amp: 4, speed: 0.62 },
+    { x: 11.81, top: 21.2, z: -48.65, axis: 'x', amp: 1.7, speed: 0.72 },
+    { x: 9.62, top: 25.3, z: -36.57, axis: 'x', amp: 1.7, speed: 0.96 },
+    { x: -5.97, top: 37.75, z: -57.65, axis: 'z', amp: 1.7, speed: 0.84 },
+    { x: 13.07, top: 47.5, z: -40.53, axis: 'x', amp: 1.7, speed: 0.96 },
+    { x: -12.71, top: 56.5, z: -38.8, axis: 'z', amp: 1.7, speed: 0.6 },
+    { x: 14.12, top: 69.1, z: -41.64, axis: 'x', amp: 1.7, speed: 0.96 },
+    { x: -12.48, top: 80.85, z: -42.57, axis: 'x', amp: 1.7, speed: 0.72 },
+    { x: 0.15, top: 85.15, z: -58.5, axis: 'z', amp: 3.2, speed: 0.6 },
   ],
-  beacon: { x: 13, top: 37.6, z: -25 },
-  bounds: { minX: -30, maxX: 55, minZ: -60, maxZ: 22, floor: -18 },
+  beacon: { x: 0.59, top: 111.2, z: -50.97 },
+  bounds: { minX: -49.8, maxX: 49.4, minZ: -94.0, maxZ: 3.8, floor: -24 },
+  arches: [
+    [0.0, 3.4, -35.24, 0.0, 4.6, 4.1],
+  ],
+  pillars: [
+    [-0.0, 3.4, -34.7, 2.0, 0.5],
+    [3.1, 3.4, -34.2, 1.2, 0.42],
+    [-7.37, 29.65, -34.96, 2.6, 0.5],
+    [-10.74, 57.05, -47.33, 3.2, 0.5],
+    [-10.32, 57.05, -49.86, 2.0, 0.42],
+    [0.12, 84.1, -55.95, 3.8, 0.5],
+  ],
+  trees: [
+    [-1.2, 3.4, -28.48, 0.85],
+    [1.2, 3.4, -30.58, 0.97],
+    [-11.65, 29.65, -29.63, 0.97],
+    [-9.25, 29.65, -31.73, 1.09],
+    [-17.12, 57.05, -46.97, 1.09],
+    [-14.72, 57.05, -49.07, 1.21],
+    [-1.02, 84.1, -59.88, 1.21],
+    [1.38, 84.1, -61.98, 1.33],
+  ],
 };
 
 /* ------------------------------------------------------------------ utils */
@@ -208,8 +288,8 @@ function addTufts(group, w, d, top, seed, amount = 16) {
   for (let i = 0; i < amount; i++) {
     const px = (rnd() - 0.5) * w * 0.86;
     const pz = (rnd() - 0.5) * d * 0.86;
-    const sc = 0.6 + rnd() * 1.1;
-    dummy.position.set(px, top + 0.16 * sc, pz);
+    const sc = 0.75 + rnd() * 1.05;
+    dummy.position.set(px, top + 0.002, pz);
     dummy.rotation.set((rnd() - 0.5) * 0.4, rnd() * 6.28, (rnd() - 0.5) * 0.4);
     dummy.scale.set(sc, sc, sc);
     dummy.updateMatrix();
@@ -361,7 +441,7 @@ export function buildWorld(scene) {
   sky.frustumCulled = false;
   root.add(sky);
 
-  scene.fog = new THREE.Fog(0xbcdcd3, 65, 280);
+  scene.fog = new THREE.Fog(0xbcdcd3, 85, 330);
 
   /* ---------- sun sprite ---------- */
   const sunSprite = new THREE.Sprite(glowMaterial(0xfff2cf, 0.8));
@@ -419,7 +499,7 @@ export function buildWorld(scene) {
     const bodyMat = kind === 'island' ? M.stone : M.stoneDeep;
     const body = new THREE.Mesh(G.box, bodyMat);
     body.scale.set(w, h, d);
-    body.position.y = top - h / 2;
+    body.position.y = top - 0.03 - h / 2;
     body.castShadow = true;
     body.receiveShadow = true;
     group.add(body);
@@ -454,7 +534,10 @@ export function buildWorld(scene) {
 
     if (kind === 'island') {
       addEdgeRocks(group, w, d, top, seed);
-      addTufts(group, w, d, top, seed, Math.round(w * 1.1));
+      addTufts(group, w, d, top, seed, Math.round(w * 1.35));
+    } else if (w >= 3.4 && d >= 3) {
+      addEdgeRocks(group, w, d, top, seed);
+      addTufts(group, w, d, top, seed, Math.round((w + d) * 0.75));
     }
 
     root.add(group);
@@ -622,31 +705,20 @@ export function buildWorld(scene) {
   root.add(deco);
 
   deco.add(makeArch(0, 0, -8.1, 0, 4.4, 4.1));
-  deco.add(makeArch(-4.2, 3.2, -37, 0.25, 5.2, 4.8));
+  LEVEL.arches.forEach(([x, top, z, yaw, span, h]) => deco.add(makeArch(x, top, z, yaw, span, h)));
 
   // worn path across the starting island
   for (let i = 0; i < 6; i++) {
     const stone = new THREE.Mesh(G.box, i % 2 ? M.stoneDeep : M.stoneShade);
     stone.scale.set(1.7 + (i % 3) * 0.25, 0.06, 1.15);
-    stone.position.set(Math.sin(i * 1.7) * 0.55, 0.02, 2.2 - i * 1.55);
+    stone.position.set(Math.sin(i * 1.7) * 0.55, 0.02, 4.4 - i * 1.55);
     stone.rotation.y = Math.sin(i * 2.4) * 0.22;
     stone.receiveShadow = true;
     deco.add(stone);
   }
-  deco.add(makePillar(6.2, 3.2, -36.4, 3.2, 0.5));
-  deco.add(makePillar(4.6, 3.2, -38.6, 1.6, 0.42));
-  deco.add(makePillar(-6.4, 3.2, -31, 2.2, 0.5));
-  deco.add(makePillar(35.8, 6.1, -26.6, 5, 0.6));
-  deco.add(makePillar(36.4, 6.1, -19.6, 2.4, 0.55, false));
-  deco.add(makePillar(9.8, 22.6, -29.4, 3.4, 0.5));
-  deco.add(makePillar(18.6, 22.6, -24.6, 1.6, 0.45));
-  deco.add(makePillar(9.8, 37.6, -28.2, 2.2, 0.5));
-  deco.add(makePillar(17, 37.6, -21.8, 1.2, 0.42));
 
-  // trees
-  [[-5.6, 0, 4.4, 1.15], [5.4, 0, -5, 0.95], [-5.4, 3.2, -31.2, 0.9], [4.8, 3.2, -37.4, 1.2], [37.2, 6.1, -24.6, 1.05], [30.6, 6.1, -21.2, 0.85], [17.4, 22.6, -24.4, 1.0], [10.4, 37.6, -22.6, 0.85]].forEach(
-    ([x, top, z, s], i) => deco.add(makeTree(x, top, z, s, (i % 3 - 1) * 0.04))
-  );
+  LEVEL.pillars.forEach(([x, top, z, h, r], i) => deco.add(makePillar(x, top, z, h, r, i % 3 !== 0)));
+  LEVEL.trees.forEach(([x, top, z, sc], i) => deco.add(makeTree(x, top, z, sc, (i % 3 - 1) * 0.04)));
 
   // scattered floating debris
   const debrisMat = [M.stoneDeep, M.stoneShade, M.mossDeep];
@@ -690,7 +762,7 @@ export function buildWorld(scene) {
   const clouds = new THREE.Group();
   root.add(clouds);
   const cloudMat = new THREE.MeshStandardMaterial({ color: 0xf7f2e6, roughness: 1, flatShading: true, transparent: true, opacity: 0.92 });
-  for (let i = 0; i < 14; i++) {
+  for (let i = 0; i < 22; i++) {
     const c = new THREE.Group();
     const puffs = 3 + (i % 3);
     for (let p = 0; p < puffs; p++) {
@@ -700,9 +772,9 @@ export function buildWorld(scene) {
       puff.rotation.set(p, p * 2, 0);
       c.add(puff);
     }
-    const a = (i / 14) * Math.PI * 2;
-    const r = 95 + (i % 4) * 42;
-    c.position.set(Math.cos(a) * r + 6, 30 + (i % 5) * 11, Math.sin(a) * r - 40);
+    const a = (i / 22) * Math.PI * 2;
+    const r = 62 + (i % 4) * 44;
+    c.position.set(Math.cos(a) * r + 2, 22 + (i % 8) * 17, Math.sin(a) * r - 46);
     clouds.add(c);
   }
 
@@ -723,19 +795,19 @@ export function buildWorld(scene) {
     const rr = new THREE.Mesh(wingGeo, birdMat);
     rr.scale.x = -1;
     bird.add(l, rr);
-    bird.position.set(-40 + i * 18, 28 + (i % 3) * 9, -80 - (i % 4) * 22);
+    bird.position.set(-40 + i * 18, 44 + (i % 4) * 18, -80 - (i % 4) * 22);
     bird.scale.setScalar(1.1 + (i % 2) * 0.4);
     birds.add(bird);
     birdList.push({ obj: bird, l, r: rr, speed: 0.18 + i * 0.02, radius: 16 + i * 3, phase: i * 1.3, cx: -40 + i * 18, cz: -80 - (i % 4) * 22, cy: 28 + (i % 3) * 9 });
   }
 
   // dust motes
-  const moteCount = 320;
+  const moteCount = 460;
   const motePos = new Float32Array(moteCount * 3);
   const moteSeed = new Float32Array(moteCount);
   for (let i = 0; i < moteCount; i++) {
     motePos[i * 3] = (Math.random() - 0.5) * 90;
-    motePos[i * 3 + 1] = Math.random() * 55;
+    motePos[i * 3 + 1] = Math.random() * 135;
     motePos[i * 3 + 2] = (Math.random() - 0.5) * 90 - 20;
     moteSeed[i] = Math.random() * 10;
   }
@@ -876,7 +948,7 @@ export function buildWorld(scene) {
     const mp = moteGeo.attributes.position;
     for (let i = 0; i < moteCount; i++) {
       let y = mp.array[i * 3 + 1] + dt * (0.25 + (i % 5) * 0.05);
-      if (y > 58) y = -4;
+      if (y > 135) y = -4;
       mp.array[i * 3 + 1] = y;
       mp.array[i * 3] += Math.sin(t * 0.4 + i) * dt * 0.12;
     }
@@ -989,4 +1061,4 @@ export function buildWorld(scene) {
 }
 
 export const SHARD_TOTAL = LEVEL.shards.length;
-export const SHARD_TARGET = 8;
+export const SHARD_TARGET = 12;
